@@ -1,0 +1,345 @@
+/* ===== Word Counter Tool Page ===== */
+
+/* Header */
+.tool-page-header {
+  padding: 80px 24px 32px;
+  background: var(--bg-primary);
+}
+
+.tool-page-header h1 {
+  font-size: clamp(1.8rem, 4vw, 2.5rem);
+  font-weight: 800;
+  color: var(--text-primary);
+  margin-bottom: 6px;
+  letter-spacing: -0.02em;
+}
+
+.tool-page-header p {
+  font-size: 0.95rem;
+  color: var(--text-muted);
+}
+
+/* ===== Editor Section ===== */
+.editor-section {
+  padding: 0 24px 60px;
+  background: var(--bg-primary);
+}
+
+.editor-wrapper {
+  display: flex;
+  gap: 20px;
+  min-height: 380px;
+}
+
+/* Writing Area — 65% */
+.writing-area {
+  flex: 0 0 65%;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+  transition: border-color 0.2s ease;
+}
+
+.writing-area:focus-within {
+  border-color: var(--accent);
+}
+
+.writing-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-card);
+}
+
+.toolbar-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  background: transparent;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: color 0.15s ease, background 0.15s ease;
+}
+
+.toolbar-btn:hover {
+  color: var(--text-primary);
+  background: var(--accent-light);
+}
+
+.toolbar-btn svg {
+  width: 14px;
+  height: 14px;
+}
+
+.toolbar-btn.upload-btn {
+  position: relative;
+}
+
+.toolbar-btn.upload-btn input[type="file"] {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.writing-textarea {
+  flex: 1;
+  width: 100%;
+  padding: 20px;
+  font-family: inherit;
+  font-size: 0.95rem;
+  line-height: 1.7;
+  color: var(--text-primary);
+  background: transparent;
+  border: none;
+  outline: none;
+  resize: none;
+  min-height: 260px;
+}
+
+.writing-textarea::placeholder {
+  color: var(--text-muted);
+  opacity: 0.7;
+}
+
+.writing-footer {
+  display: flex;
+  justify-content: flex-end;
+  padding: 12px 16px;
+}
+
+.check-results-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 28px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #ffffff;
+  background: var(--accent);
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease, box-shadow 0.3s ease;
+}
+
+.check-results-btn:hover {
+  background: var(--accent-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 15px var(--accent-glow);
+}
+
+/* Results Area — 35% */
+.results-area {
+  flex: 0 0 35%;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.results-placeholder {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 24px;
+  text-align: center;
+}
+
+.results-placeholder-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background: var(--accent-light);
+  color: var(--accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 16px;
+}
+
+.results-placeholder h3 {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 6px;
+}
+
+.results-placeholder p {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+/* Results Content */
+.results-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.results-header {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.results-header h3 {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.fix-all-btn {
+  padding: 6px 14px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #fff;
+  background: var(--accent);
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.fix-all-btn:hover {
+  background: var(--accent-hover);
+}
+
+.results-metrics {
+  padding: 16px 20px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.metric-item {
+  padding: 12px;
+  background: var(--accent-light);
+  border-radius: 10px;
+  text-align: center;
+}
+
+.metric-value {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.metric-label {
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-top: 2px;
+}
+
+.results-issues {
+  flex: 1;
+  padding: 12px 16px;
+  overflow-y: auto;
+  max-height: 200px;
+}
+
+.issue-item {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.issue-item:last-child {
+  border-bottom: none;
+}
+
+.issue-info {
+  flex: 1;
+}
+
+.issue-type {
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+  margin-bottom: 2px;
+}
+
+.issue-text {
+  font-size: 0.82rem;
+  color: var(--text-primary);
+  line-height: 1.4;
+}
+
+.issue-highlight {
+  color: #ef4444;
+  text-decoration: line-through;
+  font-weight: 500;
+}
+
+.issue-fix {
+  color: var(--dot-green);
+  font-weight: 600;
+}
+
+.fix-btn {
+  flex-shrink: 0;
+  padding: 4px 12px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--accent);
+  background: var(--accent-light);
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+  align-self: center;
+}
+
+.fix-btn:hover {
+  background: var(--accent);
+  color: #fff;
+}
+
+/* ===== Responsive ===== */
+@media (max-width: 768px) {
+  .editor-wrapper {
+    flex-direction: column;
+  }
+
+  .writing-area {
+    flex: 1 1 auto;
+  }
+
+  .results-area {
+    flex: 1 1 auto;
+  }
+
+  .tool-page-header {
+    padding: 76px 20px 24px;
+  }
+
+  .editor-section {
+    padding: 0 20px 40px;
+  }
+}
