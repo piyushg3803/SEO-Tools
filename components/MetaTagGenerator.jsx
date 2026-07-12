@@ -1,10 +1,11 @@
 'use client';
 
 import { useState } from 'react';
+import { useLocalStorage } from '../lib/useLocalStorage';
 import './WordCounter.css';
 
 export default function MetaTagGenerator() {
-  const [form, setForm] = useState({ title: '', description: '', keywords: '', author: '', charset: 'UTF-8', index: 'yes', follow: 'yes' });
+  const [form, setForm, clearForm] = useLocalStorage('seo-mtg-form', { title: '', description: '', keywords: '', author: '', charset: 'UTF-8', index: 'yes', follow: 'yes' });
   const [output, setOutput] = useState('');
   const [copied, setCopied] = useState(false);
 
@@ -27,7 +28,7 @@ export default function MetaTagGenerator() {
   };
 
   const handleCopy = () => { navigator.clipboard.writeText(output); setCopied(true); setTimeout(() => setCopied(false), 2000); };
-  const handleClear = () => { setForm({ title: '', description: '', keywords: '', author: '', charset: 'UTF-8', index: 'yes', follow: 'yes' }); setOutput(''); };
+  const handleClear = () => { clearForm(); setOutput(''); };
 
   const inputStyle = { width: '100%', padding: '10px 14px', fontSize: '0.85rem', border: '1px solid var(--border)', borderRadius: '8px', background: 'transparent', color: 'var(--text-primary)', fontFamily: 'inherit', outline: 'none', transition: 'border-color 0.15s ease' };
   const labelStyle = { fontSize: '0.78rem', fontWeight: 600, color: 'var(--text-secondary)', display: 'block', marginBottom: '6px' };

@@ -1,7 +1,8 @@
 'use client';
 
-import { useState, useRef } from 'react';
+import { useState, useRef, useCallback } from 'react';
 import LoadingAnimation from './LoadingAnimation';
+import { useLocalStorage } from '../lib/useLocalStorage';
 import './WordCounter.css';
 
 function analyzeKeywords(text, targetKeyword) {
@@ -45,21 +46,49 @@ function analyzeKeywords(text, targetKeyword) {
   return { totalWords, topWords, keywordResult };
 }
 
+/** Quick stats for a selected substring in the Keyword Density tool */
+function analyzeSelectionKW(sel, targetKeyword) {
+  if (!sel || !sel.trim()) return null;
+  const words = sel.trim().toLowerCase().split(/\s+/).filter(w => w.length > 0);
+  const totalWords = words.length;
+
+  let kwCount = 0;
+  let kwDensity = '0.00';
+  if (targetKeyword && targetKeyword.trim()) {
+    const kw = targetKeyword.trim().toLowerCase();
+    kwCount = words.filter(w => w.replace(/[^a-z0-9'-]/g, '') === kw).length;
+    kwDensity = totalWords > 0 ? ((kwCount / totalWords) * 100).toFixed(2) : '0.00';
+  }
+
+  // Top word in selection
+  const freq = {};
+  words.forEach(w => {
+    const clean = w.replace(/[^a-z0-9'-]/g, '');
+    if (clean.length > 2) freq[clean] = (freq[clean] || 0) + 1;
+  });
+  const topEntry = Object.entries(freq).sort((a, b) => b[1] - a[1])[0];
+  const topWord = topEntry ? `"${topEntry[0]}" ×${topEntry[1]}` : '—';
+
+  return { words: totalWords, kwCount, kwDensity, topWord, hasKw: !!(targetKeyword && targetKeyword.trim()) };
+}
+
 export default function KeywordDensityChecker() {
-  const [text, setText] = useState('');
-  const [keyword, setKeyword] = useState('');
+  const [text, setText, clearText] = useLocalStorage('seo-kdc-text', '');
+  const [keyword, setKeyword, clearKeyword] = useLocalStorage('seo-kdc-keyword', '');
   const [results, setResults] = useState(null);
   const [analyzed, setAnalyzed] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [selectionStats, setSelectionStats] = useState(null);
   const textareaRef = useRef(null);
 
   const hasText = text.trim().length > 0;
 
   const handleClear = () => {
-    setText('');
-    setKeyword('');
+    clearText();
+    clearKeyword();
     setResults(null);
     setAnalyzed(false);
+    setSelectionStats(null);
     textareaRef.current?.focus();
   };
 
@@ -90,6 +119,19 @@ export default function KeywordDensityChecker() {
       setLoading(false);
     }, 800);
   };
+
+  /** Read current textarea selection and compute keyword stats */
+  const handleSelectionChange = useCallback(() => {
+    const ta = textareaRef.current;
+    if (!ta) return;
+    const { selectionStart, selectionEnd } = ta;
+    if (selectionEnd > selectionStart) {
+      const selected = ta.value.substring(selectionStart, selectionEnd);
+      setSelectionStats(analyzeSelectionKW(selected, keyword));
+    } else {
+      setSelectionStats(null);
+    }
+  }, [keyword]);
 
   return (
     <>
@@ -150,13 +192,51 @@ export default function KeywordDensityChecker() {
                   <input type="file" accept=".txt,.md,.csv,.html" onChange={handleFileUpload} />
                 </label>
               </div>
+
               <textarea
                 ref={textareaRef}
                 className="writing-textarea"
                 placeholder="Start typing or paste your content here..."
                 value={text}
                 onChange={(e) => setText(e.target.value)}
+                onSelect={handleSelectionChange}
+                onMouseUp={handleSelectionChange}
+                onKeyUp={handleSelectionChange}
               />
+
+              {/* Selection Stats Bar */}
+              <div className={`selection-stats-bar${selectionStats ? ' visible' : ''}`}>
+                <span className="selection-stats-label">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M9 12l2 2 4-4"/><rect x="3" y="3" width="18" height="18" rx="2"/>
+                  </svg>
+                  Selection
+                </span>
+                <span className="selection-stat-pill">
+                  <span className="pill-count">{selectionStats?.words ?? 0}</span> Words
+                </span>
+                {selectionStats?.hasKw && (
+                  <>
+                    <div className="selection-stat-divider" />
+                    <span className="selection-stat-pill">
+                      KW <span className="pill-count">{selectionStats?.kwCount ?? 0}</span>×
+                    </span>
+                    <div className="selection-stat-divider" />
+                    <span className="selection-stat-pill">
+                      <span className="pill-count">{selectionStats?.kwDensity ?? '0.00'}%</span> Density
+                    </span>
+                  </>
+                )}
+                {!selectionStats?.hasKw && (
+                  <>
+                    <div className="selection-stat-divider" />
+                    <span className="selection-stat-pill">
+                      Top: <span className="pill-count" style={{ marginLeft: 3 }}>{selectionStats?.topWord ?? '—'}</span>
+                    </span>
+                  </>
+                )}
+              </div>
+
               <div className="writing-footer">
                 <button className="check-results-btn" onClick={handleCheckResults} disabled={!hasText}>
                   Check Results

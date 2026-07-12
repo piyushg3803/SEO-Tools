@@ -1,14 +1,15 @@
 'use client';
 
 import { useState } from 'react';
+import { useLocalStorage } from '../lib/useLocalStorage';
 import './WordCounter.css';
 
 export default function RobotsTxtGenerator() {
-  const [siteUrl, setSiteUrl] = useState('');
-  const [sitemapUrl, setSitemapUrl] = useState('');
-  const [crawlDelay, setCrawlDelay] = useState('');
-  const [rules, setRules] = useState([{ path: '/', action: 'Allow' }]);
-  const [userAgent, setUserAgent] = useState('*');
+  const [siteUrl, setSiteUrl, clearSiteUrl] = useLocalStorage('seo-rtg-url', '');
+  const [sitemapUrl, setSitemapUrl, clearSitemapUrl] = useLocalStorage('seo-rtg-sitemap', '');
+  const [crawlDelay, setCrawlDelay, clearCrawlDelay] = useLocalStorage('seo-rtg-delay', '');
+  const [rules, setRules, clearRules] = useLocalStorage('seo-rtg-rules', [{ path: '/', action: 'Allow' }]);
+  const [userAgent, setUserAgent, clearUserAgent] = useLocalStorage('seo-rtg-ua', '*');
   const [output, setOutput] = useState('');
   const [copied, setCopied] = useState(false);
 
@@ -29,7 +30,7 @@ export default function RobotsTxtGenerator() {
   };
 
   const handleCopy = () => { navigator.clipboard.writeText(output); setCopied(true); setTimeout(() => setCopied(false), 2000); };
-  const handleClear = () => { setSiteUrl(''); setSitemapUrl(''); setCrawlDelay(''); setRules([{ path: '/', action: 'Allow' }]); setUserAgent('*'); setOutput(''); };
+  const handleClear = () => { clearSiteUrl(); clearSitemapUrl(); clearCrawlDelay(); clearRules(); clearUserAgent(); setOutput(''); };
   const handleDownload = () => { const blob = new Blob([output], { type: 'text/plain' }); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = 'robots.txt'; a.click(); URL.revokeObjectURL(url); };
 
   const hasInput = siteUrl.trim().length > 0 || rules.some(r => r.path.trim().length > 0);

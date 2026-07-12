@@ -2,13 +2,14 @@
 
 import { useState } from 'react';
 import LoadingAnimation from './LoadingAnimation';
+import { useLocalStorage } from '../lib/useLocalStorage';
 import './WordCounter.css';
 
 export default function JSONFormatter() {
-  const [input, setInput] = useState('');
+  const [input, setInput, clearInput] = useLocalStorage('seo-jf-input', '');
   const [output, setOutput] = useState('');
   const [error, setError] = useState('');
-  const [mode, setMode] = useState('beautify'); // beautify | minify
+  const [mode, setMode] = useLocalStorage('seo-jf-mode', 'beautify');
   const [loading, setLoading] = useState(false);
   const [processed, setProcessed] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -47,7 +48,7 @@ export default function JSONFormatter() {
   };
 
   const handleClear = () => {
-    setInput(''); setOutput(''); setError(''); setProcessed(false); setCopied(false);
+    clearInput(); setOutput(''); setError(''); setProcessed(false); setCopied(false);
   };
 
   const handleCopy = () => {

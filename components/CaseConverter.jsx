@@ -1,16 +1,17 @@
 'use client';
 
 import { useState, useRef } from 'react';
+import { useLocalStorage } from '../lib/useLocalStorage';
 import './WordCounter.css';
 
 export default function CaseConverter() {
-  const [text, setText] = useState('');
+  const [text, setText, clearText] = useLocalStorage('seo-cc-text', '');
   const [converted, setConverted] = useState('');
   const [activeCase, setActiveCase] = useState(null);
   const textareaRef = useRef(null);
   const hasText = text.trim().length > 0;
 
-  const handleClear = () => { setText(''); setConverted(''); setActiveCase(null); textareaRef.current?.focus(); };
+  const handleClear = () => { clearText(); setConverted(''); setActiveCase(null); textareaRef.current?.focus(); };
 
   const handlePasteCopy = async () => {
     if (converted) { await navigator.clipboard.writeText(converted); }

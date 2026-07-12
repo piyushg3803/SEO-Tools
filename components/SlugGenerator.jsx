@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useLocalStorage } from '../lib/useLocalStorage';
 import './WordCounter.css';
 
 function generateSlug(text, separator) {
@@ -14,8 +15,8 @@ function generateSlug(text, separator) {
 }
 
 export default function SlugGenerator() {
-  const [text, setText] = useState('');
-  const [separator, setSeparator] = useState('-');
+  const [text, setText, clearText] = useLocalStorage('seo-sg-text', '');
+  const [separator, setSeparator] = useLocalStorage('seo-sg-sep', '-');
   const [slug, setSlug] = useState('');
   const [copied, setCopied] = useState(false);
 
@@ -27,7 +28,7 @@ export default function SlugGenerator() {
   };
 
   const handleClear = () => {
-    setText('');
+    clearText();
     setSlug('');
     setCopied(false);
   };

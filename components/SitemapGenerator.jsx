@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import LoadingAnimation from './LoadingAnimation';
+import { useLocalStorage } from '../lib/useLocalStorage';
 import './WordCounter.css';
 
 function buildSitemap(urls) {
@@ -22,7 +23,7 @@ function buildSitemap(urls) {
 }
 
 export default function SitemapGenerator() {
-  const [urls, setUrls] = useState([{ url: '', freq: 'weekly', priority: '1.0' }]);
+  const [urls, setUrls, clearUrls] = useLocalStorage('seo-stg-urls', [{ url: '', freq: 'weekly', priority: '1.0' }]);
   const [output, setOutput] = useState('');
   const [loading, setLoading] = useState(false);
   const [generated, setGenerated] = useState(false);
@@ -39,7 +40,7 @@ export default function SitemapGenerator() {
   };
 
   const handleCopy = () => { navigator.clipboard.writeText(output); setCopied(true); setTimeout(() => setCopied(false), 2000); };
-  const handleClear = () => { setUrls([{ url: '', freq: 'weekly', priority: '1.0' }]); setOutput(''); setGenerated(false); };
+  const handleClear = () => { clearUrls(); setOutput(''); setGenerated(false); };
   const handleDownload = () => { const blob = new Blob([output], { type: 'application/xml' }); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = 'sitemap.xml'; a.click(); URL.revokeObjectURL(url); };
 
   const inputStyle = { width: '100%', padding: '10px 14px', fontSize: '0.85rem', border: '1px solid var(--border)', borderRadius: '8px', background: 'transparent', color: 'var(--text-primary)', fontFamily: 'inherit', outline: 'none' };

@@ -1,7 +1,8 @@
 'use client';
 
-import { useState, useRef } from 'react';
+import { useState, useRef, useCallback } from 'react';
 import LoadingAnimation from './LoadingAnimation';
+import { useLocalStorage } from '../lib/useLocalStorage';
 import './WordCounter.css';
 
 function analyzeText(text) {
@@ -108,28 +109,40 @@ function analyzeText(text) {
   };
 }
 
+/** Compute quick stats for a selected substring */
+function analyzeSelection(sel) {
+  if (!sel || !sel.trim()) return null;
+  const words = sel.trim().split(/\s+/).filter(w => w.length > 0);
+  const sentences = sel.split(/[.!?]+/).filter(s => s.trim().length > 0);
+  return {
+    words: words.length,
+    chars: sel.length,
+    sentences: sentences.length,
+  };
+}
+
 export default function WordCounter() {
-  const [text, setText] = useState('');
+  const [text, setText, clearText] = useLocalStorage('seo-wc-text', '');
   const [results, setResults] = useState(null);
   const [analyzed, setAnalyzed] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [selectionStats, setSelectionStats] = useState(null);
   const textareaRef = useRef(null);
 
   const hasText = text.trim().length > 0;
 
   const handleClear = () => {
-    setText('');
+    clearText();
     setResults(null);
     setAnalyzed(false);
+    setSelectionStats(null);
     textareaRef.current?.focus();
   };
 
   const handlePasteCopy = async () => {
     if (hasText) {
-      // Copy
       await navigator.clipboard.writeText(text);
     } else {
-      // Paste
       const clip = await navigator.clipboard.readText();
       setText(clip);
       textareaRef.current?.focus();
@@ -160,7 +173,6 @@ export default function WordCounter() {
   const handleFix = (issue) => {
     if (issue.highlight && issue.fix !== undefined) {
       setText(prev => prev.replace(issue.highlight, issue.fix));
-      // Re-analyze after fix
       setTimeout(() => {
         const updated = text.replace(issue.highlight, issue.fix);
         setResults(analyzeText(updated));
@@ -180,6 +192,19 @@ export default function WordCounter() {
       setResults(analyzeText(updated));
     }, 50);
   };
+
+  /** Read the current textarea selection and compute stats */
+  const handleSelectionChange = useCallback(() => {
+    const ta = textareaRef.current;
+    if (!ta) return;
+    const { selectionStart, selectionEnd } = ta;
+    if (selectionEnd > selectionStart) {
+      const selected = ta.value.substring(selectionStart, selectionEnd);
+      setSelectionStats(analyzeSelection(selected));
+    } else {
+      setSelectionStats(null);
+    }
+  }, []);
 
   return (
     <>
@@ -239,7 +264,31 @@ export default function WordCounter() {
                 placeholder="Start typing or paste your content here..."
                 value={text}
                 onChange={(e) => setText(e.target.value)}
+                onSelect={handleSelectionChange}
+                onMouseUp={handleSelectionChange}
+                onKeyUp={handleSelectionChange}
               />
+
+              {/* Selection Stats Bar */}
+              <div className={`selection-stats-bar${selectionStats ? ' visible' : ''}`}>
+                <span className="selection-stats-label">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M9 12l2 2 4-4"/><rect x="3" y="3" width="18" height="18" rx="2"/>
+                  </svg>
+                  Selection
+                </span>
+                <span className="selection-stat-pill">
+                  <span className="pill-count">{selectionStats?.words ?? 0}</span> Words
+                </span>
+                <div className="selection-stat-divider" />
+                <span className="selection-stat-pill">
+                  <span className="pill-count">{selectionStats?.chars ?? 0}</span> Chars
+                </span>
+                <div className="selection-stat-divider" />
+                <span className="selection-stat-pill">
+                  <span className="pill-count">{selectionStats?.sentences ?? 0}</span> Sentences
+                </span>
+              </div>
 
               <div className="writing-footer">
                 <button className="check-results-btn" onClick={handleCheckResults} disabled={!hasText}>

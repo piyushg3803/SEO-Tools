@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import LoadingAnimation from './LoadingAnimation';
+import { useLocalStorage } from '../lib/useLocalStorage';
 import './WordCounter.css';
 
 function minifyHTML(html) {
@@ -19,7 +20,7 @@ function minifyHTML(html) {
 }
 
 export default function HTMLMinifier() {
-  const [input, setInput] = useState('');
+  const [input, setInput, clearInput] = useLocalStorage('seo-hm-input', '');
   const [output, setOutput] = useState('');
   const [stats, setStats] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -43,7 +44,7 @@ export default function HTMLMinifier() {
   };
 
   const handleClear = () => {
-    setInput(''); setOutput(''); setStats(null); setProcessed(false); setCopied(false);
+    clearInput(); setOutput(''); setStats(null); setProcessed(false); setCopied(false);
   };
 
   const handleCopy = () => {
